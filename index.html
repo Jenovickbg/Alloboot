@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALLObot - Automatisez votre service client</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-robot"></i>
+                <span>ALLObot</span>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="#home" class="nav-link">Accueil</a>
+                <a href="#how-it-works" class="nav-link">Comment ça marche</a>
+                <a href="#pricing" class="nav-link">Tarifs</a>
+                <a href="#contact" class="nav-link">Contact</a>
+                <button class="btn btn-outline" onclick="openModal('loginModal')">Se connecter</button>
+                <button class="btn btn-primary" onclick="openModal('signupModal')">Créer un compte</button>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">Connectez votre service client à WhatsApp et Messenger grâce à ALLObot !</h1>
+                <p class="hero-subtitle">Automatisez vos réponses, gérez vos conversations et améliorez l'expérience client avec notre chatbot intelligent.</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary btn-large" onclick="openModal('signupModal')">
+                        <i class="fas fa-rocket"></i>
+                        Commencer gratuitement
+                    </button>
+                    <button class="btn btn-outline btn-large" onclick="scrollToSection('how-it-works')">
+                        <i class="fas fa-play"></i>
+                        Voir la démonstration
+                    </button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="hero-mockup">
+                    <i class="fas fa-comments"></i>
+                    <div class="floating-icons">
+                        <i class="fab fa-whatsapp"></i>
+                        <i class="fab fa-facebook-messenger"></i>
+                        <i class="fas fa-robot"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Comment ça marche ?</h2>
+                <p>Trois étapes simples pour automatiser votre service client</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <h3>1. Connectez vos comptes</h3>
+                    <p>Liez facilement votre page Facebook et votre compte WhatsApp Business à ALLObot en quelques clics.</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h3>2. Configurez votre chatbot</h3>
+                    <p>Personnalisez les réponses automatiques et définissez les scénarios de conversation selon vos besoins.</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>3. Suivez les performances</h3>
+                    <p>Surveillez les conversations, analysez les métriques et optimisez continuellement votre service client.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-header">
+                <h2>Fonctionnalités principales</h2>
+                <p>Tout ce dont vous avez besoin pour un service client efficace</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-comments"></i>
+                    <h3>Réponses automatiques</h3>
+                    <p>Répondez instantanément à vos clients 24h/24, 7j/7</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-users"></i>
+                    <h3>Gestion multi-canaux</h3>
+                    <p>WhatsApp, Messenger, tout depuis une seule interface</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-brain"></i>
+                    <h3>IA intelligente</h3>
+                    <p>Compréhension naturelle du langage pour des réponses pertinentes</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-analytics"></i>
+                    <h3>Analyses détaillées</h3>
+                    <p>Suivez vos performances et optimisez votre service</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Tarification</h2>
+                <p>Choisissez l'offre qui correspond à vos besoins</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>Gratuit</h3>
+                        <div class="price">
+                            <span class="currency">€</span>
+                            <span class="amount">0</span>
+                            <span class="period">/mois</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> 100 messages/mois</li>
+                        <li><i class="fas fa-check"></i> 1 compte connecté</li>
+                        <li><i class="fas fa-check"></i> Réponses automatiques basiques</li>
+                        <li><i class="fas fa-check"></i> Support par email</li>
+                    </ul>
+                    <button class="btn btn-outline" onclick="openModal('signupModal')">Commencer</button>
+                </div>
+                <div class="pricing-card pricing-card-featured">
+                    <div class="pricing-badge">Populaire</div>
+                    <div class="pricing-header">
+                        <h3>Standard</h3>
+                        <div class="price">
+                            <span class="currency">€</span>
+                            <span class="amount">29</span>
+                            <span class="period">/mois</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> 5 000 messages/mois</li>
+                        <li><i class="fas fa-check"></i> 3 comptes connectés</li>
+                        <li><i class="fas fa-check"></i> IA avancée</li>
+                        <li><i class="fas fa-check"></i> Analyses détaillées</li>
+                        <li><i class="fas fa-check"></i> Support prioritaire</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openModal('signupModal')">Choisir Standard</button>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>Premium</h3>
+                        <div class="price">
+                            <span class="currency">€</span>
+                            <span class="amount">99</span>
+                            <span class="period">/mois</span>
+                        </div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Messages illimités</li>
+                        <li><i class="fas fa-check"></i> Comptes illimités</li>
+                        <li><i class="fas fa-check"></i> IA personnalisée</li>
+                        <li><i class="fas fa-check"></i> API complète</li>
+                        <li><i class="fas fa-check"></i> Support 24/7</li>
+                    </ul>
+                    <button class="btn btn-outline" onclick="openModal('signupModal')">Choisir Premium</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-robot"></i>
+                        <span>ALLObot</span>
+                    </div>
+                    <p>Automatisez votre service client avec l'intelligence artificielle</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Produit</h4>
+                    <a href="#features">Fonctionnalités</a>
+                    <a href="#pricing">Tarifs</a>
+                    <a href="#api">API</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <a href="#help">Centre d'aide</a>
+                    <a href="#contact">Contact</a>
+                    <a href="#status">Statut</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Suivez-nous</h4>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 ALLObot. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Se connecter</h2>
+                <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            </div>
+            <form id="loginForm" class="modal-form">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Mot de passe</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+                <p class="form-footer">
+                    Pas encore de compte ? 
+                    <a href="#" onclick="switchModal('loginModal', 'signupModal')">Créer un compte</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Créer un compte</h2>
+                <span class="close" onclick="closeModal('signupModal')">&times;</span>
+            </div>
+            <form id="signupForm" class="modal-form">
+                <div class="form-group">
+                    <label for="signupName">Nom complet</label>
+                    <input type="text" id="signupName" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Mot de passe</label>
+                    <input type="password" id="signupPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupCompany">Entreprise (optionnel)</label>
+                    <input type="text" id="signupCompany">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Créer mon compte</button>
+                <p class="form-footer">
+                    Déjà un compte ? 
+                    <a href="#" onclick="switchModal('signupModal', 'loginModal')">Se connecter</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
