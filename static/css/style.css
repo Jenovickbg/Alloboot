@@ -515,6 +515,8 @@ body {
     border-radius: 12px;
     width: 90%;
     max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
     box-shadow: 0 20px 40px rgba(0,0,0,0.2);
     animation: modalSlideIn 0.3s ease;
 }
@@ -881,6 +883,47 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
     gap: 2rem;
+}
+
+.dashboard-loading,
+.dashboard-empty {
+    color: #64748b;
+    padding: 2rem;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.messages-empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.messages-empty-state i {
+    font-size: 4rem;
+    color: #cbd5e1;
+    margin-bottom: 1rem;
+}
+
+.messages-empty-state h3 {
+    font-size: 1.25rem;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+}
+
+.messages-empty-state p {
+    color: #64748b;
+}
+
+.messages-empty-state a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.messages-empty-state a:hover {
+    text-decoration: underline;
 }
 
 .connection-card {

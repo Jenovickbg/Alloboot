@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon compte - ALLObot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="dashboard-body">
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-nav">
+        <div class="dashboard-nav-content">
+            <div class="nav-logo">
+                <i class="fas fa-robot"></i>
+                <span>ALLObot</span>
+            </div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <span class="user-name">John Doe</span>
+                    <span class="user-plan">Plan Standard</span>
+                </div>
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="dropdown">
+                    <button class="dropdown-toggle">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="#profile">Profil</a>
+                        <a href="#settings">Paramètres</a>
+                        <a href="{% url 'home' %}" data-logout="true">Déconnexion</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-menu">
+                <a href="{% url 'dashboard' %}" class="menu-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Vue d'ensemble</span>
+                </a>
+                <a href="{% url 'dashboard-connections' %}" class="menu-item">
+                    <i class="fas fa-plug"></i>
+                    <span>Connexions</span>
+                </a>
+                <a href="{% url 'dashboard-messages' %}" class="menu-item">
+                    <i class="fas fa-comments"></i>
+                    <span>Messages</span>
+                </a>
+                <a href="{% url 'dashboard-chatbot' %}" class="menu-item">
+                    <i class="fas fa-robot"></i>
+                    <span>Chatbot</span>
+                </a>
+                <a href="{% url 'dashboard-analytics' %}" class="menu-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analyses</span>
+                </a>
+                <a href="{% url 'dashboard-subscription' %}" class="menu-item">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Abonnement</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Vue d'ensemble (page dédiée) -->
+            <div class="tab-content active">
+                <div class="dashboard-header">
+                    <h1>Vue d'ensemble</h1>
+                    <p>Voici un aperçu de votre activité ALLObot</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-messages">0</h3>
+                            <p>Messages ce mois</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-connections">0</h3>
+                            <p>Connexions actives</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-rate">—</h3>
+                            <p>Taux de réponse auto</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-response-time">—</h3>
+                            <p>Temps de réponse moyen</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <h3>Activité récente</h3>
+                        <div id="activity-list" class="activity-list">
+                            <div class="activity-item">
+                                <i class="fab fa-whatsapp"></i>
+                                <div class="activity-content">
+                                    <p>Nouveau message WhatsApp de Marie Dupont</p>
+                                    <span class="activity-time">Il y a 5 minutes</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <i class="fab fa-facebook-messenger"></i>
+                                <div class="activity-content">
+                                    <p>Réponse automatique envoyée sur Messenger</p>
+                                    <span class="activity-time">Il y a 12 minutes</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <i class="fas fa-robot"></i>
+                                <div class="activity-content">
+                                    <p>Bienvenue sur votre tableau de bord</p>
+                                    <span class="activity-time">À l'instant</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
+

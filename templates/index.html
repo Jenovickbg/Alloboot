@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALLObot - Automatisez votre service client</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <!-- Navigation -->
@@ -237,14 +238,14 @@
                 <h2>Se connecter</h2>
                 <span class="close" onclick="closeModal('loginModal')">&times;</span>
             </div>
-            <form id="loginForm" class="modal-form">
+            <form id="loginForm" class="modal-form" autocomplete="off">
                 <div class="form-group">
                     <label for="loginEmail">Email</label>
-                    <input type="email" id="loginEmail" required>
+                    <input type="email" id="loginEmail" name="email" autocomplete="off" required>
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">Mot de passe</label>
-                    <input type="password" id="loginPassword" required>
+                    <input type="password" id="loginPassword" name="password" autocomplete="new-password" required>
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
                 <p class="form-footer">
@@ -262,22 +263,22 @@
                 <h2>Créer un compte</h2>
                 <span class="close" onclick="closeModal('signupModal')">&times;</span>
             </div>
-            <form id="signupForm" class="modal-form">
+            <form id="signupForm" class="modal-form" autocomplete="off">
                 <div class="form-group">
                     <label for="signupName">Nom complet</label>
-                    <input type="text" id="signupName" required>
+                    <input type="text" id="signupName" name="name" autocomplete="off" required>
                 </div>
                 <div class="form-group">
                     <label for="signupEmail">Email</label>
-                    <input type="email" id="signupEmail" required>
+                    <input type="email" id="signupEmail" name="email" autocomplete="off" required>
                 </div>
                 <div class="form-group">
                     <label for="signupPassword">Mot de passe</label>
-                    <input type="password" id="signupPassword" required>
+                    <input type="password" id="signupPassword" name="password" autocomplete="new-password" required>
                 </div>
                 <div class="form-group">
                     <label for="signupCompany">Entreprise (optionnel)</label>
-                    <input type="text" id="signupCompany">
+                    <input type="text" id="signupCompany" name="company" autocomplete="off">
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">Créer mon compte</button>
                 <p class="form-footer">
@@ -288,6 +289,7 @@
         </div>
     </div>
 
-    <script src="js/script.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
 </body>
 </html>
+
