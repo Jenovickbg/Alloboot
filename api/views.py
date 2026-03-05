@@ -311,6 +311,7 @@ class ChatbotConfigView(APIView):
 @method_decorator(csrf_exempt, name="dispatch")
 class ChatbotTestView(APIView):
     """Teste le moteur chatbot avec un message (réponse sans enregistrer en prod). Utilise canal 'test'."""
+    authentication_classes = [SessionAuthenticationNoCSRF]
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):

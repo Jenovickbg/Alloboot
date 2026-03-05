@@ -77,41 +77,81 @@
                     <p>Gérez votre plan et votre facturation</p>
                 </div>
 
-                <div class="subscription-container">
+                <div class="subscription-container" id="subscription-container">
                     <div class="current-plan">
                         <div class="plan-card">
                             <div class="plan-header">
                                 <h3 id="plan-name">Plan Gratuit</h3>
                                 <div class="plan-price">
-                                    <span class="currency">€</span>
+                                    <span class="currency" id="plan-currency">FC</span>
                                     <span id="plan-amount" class="amount">0</span>
                                     <span class="period">/mois</span>
                                 </div>
                             </div>
+                            <p class="plan-period-info" id="plan-period-info"></p>
                             <div class="plan-usage">
                                 <div class="usage-item">
-                                    <span>Messages utilisés</span>
+                                    <span>Messages utilisés ce mois</span>
                                     <div class="usage-bar">
                                         <div id="usage-messages-bar" class="usage-progress" style="width: 0%"></div>
                                     </div>
                                     <span id="usage-messages-text">0 / —</span>
                                 </div>
-                                <div class="usage-item">
-                                    <span>Comptes connectés</span>
-                                    <span id="usage-connections-text">0 / —</span>
-                                </div>
                             </div>
                             <div class="plan-actions">
-                                <button class="btn btn-outline">Changer de plan</button>
-                                <button class="btn btn-danger">Annuler l'abonnement</button>
+                                <button type="button" class="btn btn-outline" id="btn-renew-plan" style="display: none;">Renouveler l'abonnement</button>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="plans-choice-section">
+                        <h3>Choisir un plan</h3>
+                        <p class="section-help">Passez à un autre plan à tout moment. Le plan Gratuit est activé immédiatement ; Standard et Premium nécessitent un paiement mobile (Labyrinthe).</p>
+                        <div id="plans-list" class="plans-grid">
+                            <p class="dashboard-loading">Chargement des offres...</p>
                         </div>
                     </div>
 
                     <div class="billing-history">
                         <h3>Historique de facturation</h3>
                         <div id="billing-list" class="billing-list">
-                            <p class="dashboard-empty">L’historique de facturation apparaîtra ici lorsque vous aurez des factures (plan payant).</p>
+                            <p class="dashboard-empty">Vos paiements apparaîtront ici après souscription à un plan payant.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal téléphone pour paiement Standard / Premium -->
+                <div id="modal-phone-payment" class="modal-overlay" style="display: none;">
+                    <div class="modal-content modal-payment-content">
+                        <div class="modal-header">
+                            <h3 id="modal-phone-title">Paiement mobile</h3>
+                            <button type="button" class="modal-close" id="modal-phone-close" aria-label="Fermer">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <p id="modal-phone-desc" class="modal-payment-intro">Entrez le numéro de téléphone associé à l’un de ces opérateurs pour recevoir la demande de paiement.</p>
+                            <div class="payment-operators">
+                                <div class="payment-operator" title="Orange Money">
+                                    <img src="{% static 'img/orange.jpg' %}" alt="Orange Money">
+                                    <span>Orange Money</span>
+                                </div>
+                                <div class="payment-operator" title="M-Pesa">
+                                    <img src="{% static 'img/m_pesa.png' %}" alt="M-Pesa">
+                                    <span>M-Pesa</span>
+                                </div>
+                                <div class="payment-operator" title="Airtel Money">
+                                    <img src="{% static 'img/airtel.png' %}" alt="Airtel Money">
+                                    <span>Airtel Money</span>
+                                </div>
+                            </div>
+                            <label for="payment-phone" class="payment-phone-label">Numéro (10 chiffres)</label>
+                            <input type="tel" id="payment-phone" class="form-control" placeholder="Ex. 0891234567" maxlength="10">
+                            <p class="form-hint">Utilisez le numéro lié à votre compte Orange Money, M-Pesa ou Airtel Money.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline" id="modal-phone-cancel">Annuler</button>
+                            <button type="button" class="btn btn-primary" id="payment-confirm-btn">
+                                <i class="fas fa-mobile-alt"></i> Payer
+                            </button>
                         </div>
                     </div>
                 </div>

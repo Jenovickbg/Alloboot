@@ -613,8 +613,16 @@ function updateAdminPaymentsPage(stats) {
         return;
     }
     list.forEach(function (s) {
+        var statusLabel = (s.status || '').toString();
+        var statusClass = statusLabel === 'active' ? 'active' : 'inactive';
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + (s.user_email || '') + '</td><td><span class="plan-badge">' + (s.plan_name || '') + '</span></td><td>—</td><td><span class="status-badge active">' + (s.status || '') + '</span></td><td>' + (s.start_date || '—') + '</td><td><button class="btn-action"><i class="fas fa-eye"></i></button></td>';
+        tr.innerHTML =
+            '<td>' + (s.user_email || '') + '</td>' +
+            '<td><span class="plan-badge">' + (s.plan_name || '') + '</span></td>' +
+            '<td>—</td>' +
+            '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
+            '<td>' + (s.start_date || '—') + '</td>' +
+            '<td><button class="btn-action"><i class="fas fa-eye"></i></button></td>';
         tbody.appendChild(tr);
     });
 }

@@ -132,12 +132,22 @@ class BotEngine:
     def process(self, message_text: str) -> str:
         """
         Enregistre le message client, applique :
+        - quota messages (billing) : si limite atteinte, retourne un message d'erreur sans incrémenter ;
         - si réponses auto désactivées → message de transfert uniquement ;
         - si déjà dans un scénario → envoie l'étape courante puis avance (ou réponse par défaut en fin de scénario) ;
         - sinon règles par mot-clé, puis flows par mot-clé, puis réponse par défaut.
         """
         if not message_text or not message_text.strip():
             return self._get_default_response()
+
+        from api.services.billing import check_and_increment_message
+        # Ne pas appliquer le quota au canal "test" (aperçu dashboard)
+        if self.channel != "test":
+            allowed, quota_error = check_and_increment_message(self.company_id, 1)
+            if not allowed:
+                self.save_client_message(message_text)
+                self.save_bot_message(quota_error or "Quota de messages atteint.")
+                return quota_error or "Quota de messages atteint."
 
         self.save_client_message(message_text)
         config = self._get_config()

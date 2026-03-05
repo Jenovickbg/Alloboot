@@ -16,6 +16,26 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Charger le fichier .env manuellement (sans dépendance python-dotenv)
+def _load_env_file():
+    for path in [BASE_DIR / ".env", BASE_DIR / "backend" / ".env", Path.cwd() / ".env"]:
+        if path.exists():
+            try:
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line and not line.startswith("#") and "=" in line:
+                            key, _, value = line.partition("=")
+                            key, value = key.strip(), value.strip()
+                            if key and value and key not in os.environ:
+                                value = value.strip('"').strip("'")
+                                os.environ[key] = value
+            except Exception:
+                pass
+            break
+
+_load_env_file()
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -26,7 +46,11 @@ SECRET_KEY = 'django-insecure-qbu(gep$etd%%tmitkl^^@@h(=xd36#1*q7qmwo^=n(sjfns&h
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "usr-analyze-flows-given.trycloudflare.com",
+]
 
 
 # Application definition
@@ -131,3 +155,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 FACEBOOK_WEBHOOK_VERIFY_TOKEN = os.environ.get("FACEBOOK_WEBHOOK_VERIFY_TOKEN", "alloboot_verify_token")
 WHATSAPP_WEBHOOK_VERIFY_TOKEN = os.environ.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN", "alloboot_wa_verify_token")
 WHATSAPP_APP_SECRET = os.environ.get("WHATSAPP_APP_SECRET", "")  # Pour vérifier la signature des webhooks
+
+# ---------------------------------------------------------------------------
+# Paiement Labyrinthe (RDC)
+# ---------------------------------------------------------------------------
+LABYRINTHE_API_URL = os.environ.get("LABYRINTHE_API_URL", "https://api.labyrinthe-rdc.com/api/V1/payment/mobile")
+LABYRINTHE_API_TOKEN = os.environ.get("LABYRINTHE_API_TOKEN", "")
+LABYRINTHE_CALLBACK_SECRET = os.environ.get("LABYRINTHE_CALLBACK_SECRET", "")
+# URL de base pour le callback (ex: tunnel Cloudflare). Si vide, on utilise l'URL de la requête.
+LABYRINTHE_CALLBACK_BASE_URL = os.environ.get("LABYRINTHE_CALLBACK_BASE_URL", "").rstrip("/")
+DEFAULT_CURRENCY = os.environ.get("DEFAULT_CURRENCY", "CDF")
+DEFAULT_COUNTRY = os.environ.get("DEFAULT_COUNTRY", "CD")

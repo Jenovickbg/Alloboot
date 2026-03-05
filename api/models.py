@@ -1,3 +1,4 @@
+import uuid
 from django.conf import settings
 from django.db import models
 
@@ -26,13 +27,53 @@ class Company(models.Model):
 
 
 class Plan(models.Model):
-    name = models.CharField(max_length=50, unique=True)
-    price = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    """Offre / plan tarifaire (FREE, STANDARD, PREMIUM)."""
+    CODE_FREE = "FREE"
+    CODE_STANDARD = "STANDARD"
+    CODE_PREMIUM = "PREMIUM"
+    CODE_CHOICES = (
+        (CODE_FREE, "Gratuit"),
+        (CODE_STANDARD, "Standard"),
+        (CODE_PREMIUM, "Premium"),
+    )
+    SUPPORT_EMAIL = "EMAIL"
+    SUPPORT_PRIORITY = "PRIORITY"
+    SUPPORT_24_7 = "24_7"
+    SUPPORT_CHOICES = (
+        (SUPPORT_EMAIL, "Email"),
+        (SUPPORT_PRIORITY, "Prioritaire"),
+        (SUPPORT_24_7, "24/7"),
+    )
+
+    code = models.CharField(
+        max_length=20,
+        unique=True,
+        null=True,
+        blank=True,
+        help_text="FREE | STANDARD | PREMIUM",
+    )
+    name = models.CharField(max_length=50)
+    price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+        help_text="Prix mensuel (0 pour FREE).",
+    )
+    currency = models.CharField(max_length=6, default="CDF")
     message_limit = models.PositiveIntegerField(
-        null=True, blank=True, help_text="Nombre maximum de messages par mois (null = illimité)."
+        null=True,
+        blank=True,
+        help_text="Nombre maximum de messages par mois (null = illimité).",
     )
     connection_limit = models.PositiveIntegerField(
-        null=True, blank=True, help_text="Nombre maximum de comptes connectés (null = illimité)."
+        null=True,
+        blank=True,
+        help_text="Non appliqué en MVP (désactivé).",
+    )
+    support_level = models.CharField(
+        max_length=20,
+        choices=SUPPORT_CHOICES,
+        default=SUPPORT_EMAIL,
     )
     is_active = models.BooleanField(default=True)
 
@@ -41,17 +82,21 @@ class Plan(models.Model):
         verbose_name_plural = "offres"
 
     def __str__(self) -> str:
-        return self.name
+        return self.name or self.code or str(self.pk)
 
 
 class Subscription(models.Model):
-    """Abonnement d'une entreprise à un plan."""
+    """Abonnement d'une entreprise à un plan (période courante + quota messages)."""
     STATUS_ACTIVE = "active"
+    STATUS_INACTIVE = "inactive"
+    STATUS_PAST_DUE = "past_due"
     STATUS_CANCELLED = "cancelled"
     STATUS_EXPIRED = "expired"
     STATUS_TRIAL = "trial"
     STATUS_CHOICES = (
         (STATUS_ACTIVE, "Actif"),
+        (STATUS_INACTIVE, "Inactif"),
+        (STATUS_PAST_DUE, "En retard"),
         (STATUS_CANCELLED, "Annulé"),
         (STATUS_EXPIRED, "Expiré"),
         (STATUS_TRIAL, "Essai"),
@@ -68,17 +113,66 @@ class Subscription(models.Model):
         related_name="subscriptions",
     )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_ACTIVE)
-    start_date = models.DateField()
+    start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
+    current_period_start = models.DateTimeField(null=True, blank=True)
+    current_period_end = models.DateTimeField(null=True, blank=True)
+    messages_used_in_period = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "abonnement"
         verbose_name_plural = "abonnements"
-        ordering = ["-start_date"]
+        ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.company.company_name} - {self.plan.name} ({self.status})"
+
+
+class Payment(models.Model):
+    """Paiement (Labyrinthe) : init → pending → callback SUCCESS/FAILED."""
+    STATUS_INITIATED = "INITIATED"
+    STATUS_PENDING = "PENDING"
+    STATUS_SUCCESS = "SUCCESS"
+    STATUS_FAILED = "FAILED"
+    STATUS_CHOICES = (
+        (STATUS_INITIATED, "Initiated"),
+        (STATUS_PENDING, "En attente"),
+        (STATUS_SUCCESS, "Réussi"),
+        (STATUS_FAILED, "Échoué"),
+    )
+
+    company = models.ForeignKey(
+        Company,
+        on_delete=models.CASCADE,
+        related_name="payments",
+    )
+    plan = models.ForeignKey(
+        Plan,
+        on_delete=models.PROTECT,
+        related_name="payments",
+    )
+    order_number = models.UUIDField(unique=True, default=uuid.uuid4, editable=False)
+    reference = models.CharField(max_length=255, unique=True, null=True, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_INITIATED)
+    phone = models.CharField(max_length=20, blank=True)
+    amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=6, default="CDF")
+    country = models.CharField(max_length=4, default="CD")
+    raw_init_response = models.JSONField(null=True, blank=True)
+    raw_callback_payload = models.JSONField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "paiement"
+        verbose_name_plural = "paiements"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.company.company_name} - {self.get_status_display()} ({self.order_number})"
 
 
 class Profile(models.Model):
@@ -205,12 +299,14 @@ class WhatsAppNumber(models.Model):
 
 
 class Conversation(models.Model):
-    """Conversation avec un client sur un canal (Facebook ou WhatsApp)."""
+    """Conversation avec un client sur un canal (Facebook, WhatsApp ou test)."""
     CHANNEL_FACEBOOK = "facebook"
     CHANNEL_WHATSAPP = "whatsapp"
+    CHANNEL_TEST = "test"
     CHANNEL_CHOICES = (
         (CHANNEL_FACEBOOK, "Facebook Messenger"),
         (CHANNEL_WHATSAPP, "WhatsApp"),
+        (CHANNEL_TEST, "Test (aperçu)"),
     )
 
     company = models.ForeignKey(

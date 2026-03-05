@@ -527,6 +527,9 @@ function loadDashboardRealData() {
             if (document.getElementById('preview-test-btn')) {
                 setupChatbotTest();
             }
+            if (document.getElementById('plans-list') || document.getElementById('subscription-container')) {
+                loadBillingSubscriptionPage();
+            }
         })
         .catch(function () {});
 }
@@ -1286,18 +1289,25 @@ function setupChatbotTest() {
             credentials: 'include',
             body: JSON.stringify({ message: msg })
         })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                if (bubble) bubble.textContent = data.response || '—';
-                if (responsesArea) {
-                    var div = document.createElement('div');
-                    div.className = 'preview-response-line';
-                    div.textContent = 'Réponse : ' + (data.response || '—');
-                    responsesArea.appendChild(div);
+            .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+            .then(function (result) {
+                if (result.ok && result.data.response !== undefined) {
+                    if (bubble) bubble.textContent = result.data.response;
+                    if (responsesArea) {
+                        var div = document.createElement('div');
+                        div.className = 'preview-response-line';
+                        div.textContent = 'Réponse : ' + result.data.response;
+                        responsesArea.appendChild(div);
+                    }
+                } else {
+                    var errMsg = (result.data && result.data.detail) ? result.data.detail : 'Erreur lors du test.';
+                    if (bubble) bubble.textContent = errMsg;
+                    showNotification(errMsg, 'error');
                 }
             })
             .catch(function () {
                 if (bubble) bubble.textContent = 'Erreur de connexion.';
+                showNotification('Erreur de connexion.', 'error');
             });
     }
 
@@ -1305,6 +1315,285 @@ function setupChatbotTest() {
     input.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') sendTest();
     });
+}
+
+// ---------------------------------------------------------------------------
+// Page Abonnement / Tarifs : plans, souscription, passage d'un plan à l'autre
+// ---------------------------------------------------------------------------
+
+var currentBillingSubscription = null;
+var currentBillingPlans = [];
+
+function loadBillingSubscriptionPage() {
+    var listEl = document.getElementById('plans-list');
+    if (!listEl) return;
+    listEl.innerHTML = '<p class="dashboard-loading">Chargement des offres...</p>';
+
+    Promise.all([
+        fetch('/api/billing/plans/', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : []; }),
+        fetch('/api/billing/subscription/', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : Promise.resolve({}); })
+    ]).then(function (results) {
+        var plans = Array.isArray(results[0]) ? results[0] : [];
+        var subData = results[1] || {};
+        currentBillingPlans = plans;
+        currentBillingSubscription = subData.subscription || null;
+        var currentPlan = subData.plan || null;
+        var currentPlanCode = currentPlan ? currentPlan.code : null;
+
+        renderBillingCurrentPlan(subData);
+        renderPlansList(plans, currentPlanCode);
+        setupPlanButtons(plans, currentPlanCode);
+        setupBillingModal();
+    }).catch(function () {
+        if (listEl) listEl.innerHTML = '<p class="dashboard-empty">Impossible de charger les offres.</p>';
+    });
+}
+
+function renderBillingCurrentPlan(subData) {
+    var sub = subData.subscription;
+    var plan = subData.plan;
+    var nameEl = document.getElementById('plan-name');
+    var amountEl = document.getElementById('plan-amount');
+    var currencyEl = document.getElementById('plan-currency');
+    var periodEl = document.getElementById('plan-period-info');
+    var usageText = document.getElementById('usage-messages-text');
+    var usageBar = document.getElementById('usage-messages-bar');
+    var renewBtn = document.getElementById('btn-renew-plan');
+
+    if (!plan) {
+        if (nameEl) nameEl.textContent = 'Aucun plan';
+        if (amountEl) amountEl.textContent = '—';
+        if (currencyEl) currencyEl.textContent = 'FC';
+        if (periodEl) periodEl.textContent = 'Choisissez un plan ci-dessous pour commencer.';
+        if (usageText) usageText.textContent = '0 / —';
+        if (usageBar) usageBar.style.width = '0%';
+        if (renewBtn) renewBtn.style.display = 'none';
+        return;
+    }
+
+    if (nameEl) nameEl.textContent = plan.name || 'Plan';
+    if (amountEl) amountEl.textContent = plan.price != null ? String(plan.price) : '0';
+    if (currencyEl) currencyEl.textContent = plan.currency || 'FC';
+
+    if (sub && sub.current_period_end) {
+        var end = new Date(sub.current_period_end);
+        if (periodEl) periodEl.textContent = 'Période jusqu\'au ' + end.toLocaleDateString('fr-FR') + '.';
+    } else if (periodEl) {
+        periodEl.textContent = '';
+    }
+
+    var used = (sub && sub.messages_used_in_period != null) ? sub.messages_used_in_period : 0;
+    var limit = plan.message_limit_per_month;
+    var limitLabel = limit == null ? 'Illimité' : limit.toLocaleString('fr-FR');
+    if (usageText) usageText.textContent = used.toLocaleString('fr-FR') + ' / ' + limitLabel;
+    if (usageBar) {
+        if (limit != null && limit > 0) {
+            var pct = Math.min(100, Math.round((used / limit) * 100));
+            usageBar.style.width = pct + '%';
+        } else {
+            usageBar.style.width = '0%';
+        }
+    }
+
+    var showRenew = sub && plan.code !== 'FREE' && sub.status === 'active';
+    if (renewBtn) {
+        renewBtn.style.display = showRenew ? 'inline-block' : 'none';
+        renewBtn.onclick = showRenew ? openRenewModal : null;
+    }
+}
+
+function openRenewModal() {
+    paymentModalPlanCode = null;
+    paymentModalIsRenew = true;
+    var modal = document.getElementById('modal-phone-payment');
+    var title = document.getElementById('modal-phone-title');
+    var desc = document.getElementById('modal-phone-desc');
+    var input = document.getElementById('payment-phone');
+    if (!modal || !input) return;
+    if (title) title.textContent = 'Renouveler l\'abonnement';
+    if (desc) desc.textContent = 'Entrez votre numéro à 10 chiffres pour recevoir la demande de paiement.';
+    input.value = '';
+    modal.style.display = 'flex';
+    input.focus();
+}
+
+function renderPlansList(plans, currentPlanCode) {
+    var listEl = document.getElementById('plans-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    var supportLabels = { 'EMAIL': 'Support email', 'PRIORITY': 'Support prioritaire', '24_7': 'Support 24/7' };
+    plans.forEach(function (p) {
+        var isCurrent = p.code === currentPlanCode;
+        // On n'affiche pas le plan actuel dans la grille « Choisir un plan »
+        if (isCurrent) return;
+        var limitLabel = p.message_limit_per_month == null ? 'Messages illimités' : p.message_limit_per_month.toLocaleString('fr-FR') + ' messages / mois';
+        var tile = document.createElement('div');
+        tile.className = 'plan-tile';
+        tile.setAttribute('data-plan-code', p.code);
+        var btnLabel;
+        if (!currentPlanCode && p.code === 'FREE') {
+            // Premier abonnement : texte plus clair pour le plan gratuit
+            btnLabel = 'Activer ce plan gratuit';
+        } else {
+            btnLabel = 'Passer à ce plan';
+        }
+        tile.innerHTML =
+            '<h4>' + (p.name || p.code) + '</h4>' +
+            '<div class="price">' + (p.price != null ? p.price : 0) + ' ' + (p.currency || 'FC') + ' <span class="period">/mois</span></div>' +
+            '<div class="limit">' + limitLabel + '</div>' +
+            '<div class="support">' + (supportLabels[p.support_level] || p.support_level) + '</div>' +
+            '<button type="button" class="btn btn-plan btn-primary" data-plan-code="' + p.code + '">' +
+            btnLabel +
+            '</button>';
+        listEl.appendChild(tile);
+    });
+}
+
+function setupPlanButtons(plans, currentPlanCode) {
+    document.querySelectorAll('.plan-tile .btn-plan:not(.current-plan)').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var code = btn.getAttribute('data-plan-code');
+            if (!code) return;
+            if (code === 'FREE') {
+                if (!confirm('Passer au plan Gratuit ? Votre abonnement payant sera remplacé.')) return;
+                submitSubscribe(code, null);
+            } else {
+                openPaymentModal(code);
+            }
+        });
+    });
+}
+
+var paymentModalPlanCode = null;
+var paymentModalIsRenew = false;
+
+function openPaymentModal(planCode) {
+    paymentModalPlanCode = planCode;
+    paymentModalIsRenew = false;
+    var modal = document.getElementById('modal-phone-payment');
+    var title = document.getElementById('modal-phone-title');
+    var desc = document.getElementById('modal-phone-desc');
+    var input = document.getElementById('payment-phone');
+    if (!modal || !input) return;
+    var plan = currentBillingPlans.find(function (p) { return p.code === planCode; });
+    if (title) title.textContent = 'Payer — ' + (plan ? plan.name : planCode);
+    if (desc) desc.textContent = 'Entrez votre numéro à 10 chiffres pour recevoir la demande de paiement (Labyrinthe).';
+    input.value = '';
+    modal.style.display = 'flex';
+    input.focus();
+}
+
+function closePaymentModal() {
+    var modal = document.getElementById('modal-phone-payment');
+    if (modal) modal.style.display = 'none';
+    paymentModalPlanCode = null;
+    paymentModalIsRenew = false;
+}
+
+function setupBillingModal() {
+    var modal = document.getElementById('modal-phone-payment');
+    var closeBtn = document.getElementById('modal-phone-close');
+    var cancelBtn = document.getElementById('modal-phone-cancel');
+    var confirmBtn = document.getElementById('payment-confirm-btn');
+    var input = document.getElementById('payment-phone');
+    if (!modal) return;
+
+    function close() { closePaymentModal(); }
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (cancelBtn) cancelBtn.addEventListener('click', close);
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) close();
+    });
+
+    if (confirmBtn && input) {
+        confirmBtn.addEventListener('click', function () {
+            var phone = (input.value || '').replace(/\s/g, '');
+            if (paymentModalIsRenew) {
+                if (phone.length < 10) {
+                    showNotification('Entrez un numéro à 10 chiffres.', 'error');
+                    return;
+                }
+                submitRenew(phone);
+                close();
+                return;
+            }
+            if (!paymentModalPlanCode) return;
+            if (paymentModalPlanCode !== 'FREE' && phone.length < 10) {
+                showNotification('Entrez un numéro à 10 chiffres.', 'error');
+                return;
+            }
+            submitSubscribe(paymentModalPlanCode, phone);
+            close();
+        });
+    }
+}
+
+function submitRenew(phone) {
+    var btn = document.getElementById('payment-confirm-btn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...'; }
+    fetch('/api/billing/renew/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ phone: phone })
+    })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+            if (res.ok) {
+                showNotification('Paiement initié. Complétez sur votre téléphone.', 'success');
+                loadBillingSubscriptionPage();
+            } else {
+                showNotification(res.data.detail || 'Erreur.', 'error');
+            }
+        })
+        .catch(function () { showNotification('Erreur de connexion.', 'error'); })
+        .finally(function () {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-mobile-alt"></i> Payer'; }
+        });
+}
+
+function submitSubscribe(planCode, phone) {
+    var btn = document.getElementById('payment-confirm-btn');
+    var payload = { plan_code: planCode };
+    if (phone) payload.phone = phone;
+
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
+    }
+    fetch('/api/billing/subscribe/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+    })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+            if (res.ok) {
+                if (res.data.status === 'active') {
+                    showNotification('Abonnement activé.', 'success');
+                } else {
+                    showNotification('Paiement initié. Complétez le paiement sur votre téléphone.', 'success');
+                }
+                loadBillingSubscriptionPage();
+                if (currentUser) {
+                    currentUser.plan = res.data.plan ? res.data.plan.name : planCode;
+                    updateDashboardUI();
+                }
+            } else {
+                showNotification(res.data.detail || 'Erreur lors de la souscription.', 'error');
+            }
+        })
+        .catch(function () {
+            showNotification('Erreur de connexion.', 'error');
+        })
+        .finally(function () {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-mobile-alt"></i> Payer';
+            }
+        });
 }
 
 function updateSubscriptionFromCurrentUser(connections) {

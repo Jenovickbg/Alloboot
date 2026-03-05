@@ -1,6 +1,14 @@
 from django.urls import path
 from django.views.decorators.csrf import csrf_exempt
 
+from .billing_views import (
+    labyrinthe_callback,
+    BillingPlansListView,
+    BillingSubscriptionView,
+    BillingSubscribeView,
+    BillingRenewView,
+    BillingPaymentDetailView,
+)
 from .views import (
     RegisterView,
     LoginView,
@@ -48,6 +56,13 @@ urlpatterns = [
     path("bot-rules/<int:pk>/", csrf_exempt(BotRuleDetailView.as_view()), name="api-bot-rule-detail"),
     path("bot-flows/", csrf_exempt(BotFlowListCreateView.as_view()), name="api-bot-flows"),
     path("bot-flows/<int:pk>/", csrf_exempt(BotFlowDetailView.as_view()), name="api-bot-flow-detail"),
+    # Billing (plans, subscription, Labyrinthe)
+    path("billing/plans/", BillingPlansListView.as_view(), name="api-billing-plans"),
+    path("billing/subscription/", BillingSubscriptionView.as_view(), name="api-billing-subscription"),
+    path("billing/subscribe/", csrf_exempt(BillingSubscribeView.as_view()), name="api-billing-subscribe"),
+    path("billing/renew/", csrf_exempt(BillingRenewView.as_view()), name="api-billing-renew"),
+    path("billing/payments/<int:pk>/", BillingPaymentDetailView.as_view(), name="api-billing-payment-detail"),
+    path("payments/labyrinthe/callback/", labyrinthe_callback, name="api-labyrinthe-callback"),
     # Admin (backoffice)
     path("admin/me/", AdminMeView.as_view(), name="api-admin-me"),
     path("admin/users/", AdminUserListView.as_view(), name="api-admin-users"),
