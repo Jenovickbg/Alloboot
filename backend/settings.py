@@ -46,11 +46,7 @@ SECRET_KEY = 'django-insecure-qbu(gep$etd%%tmitkl^^@@h(=xd36#1*q7qmwo^=n(sjfns&h
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    "usr-analyze-flows-given.trycloudflare.com",
-]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".trycloudflare.com"]
 
 
 # Application definition
